@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destek Sistemi Paneli</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Giriş Ekranı -->
+        <div id="login-screen" class="screen active">
+            <div class="glass-panel login-box">
+                <h1>Destek Sistemine Giriş</h1>
+                <p>Lütfen giriş yapmak istediğiniz rolü seçin</p>
+                
+                <div class="role-selector">
+                    <button onclick="setRole('Kullanici')" class="role-btn">Müşteri / Kurye</button>
+                    <button onclick="setRole('Personel')" class="role-btn">Destek Uzmanı</button>
+                    <button onclick="setRole('Lider')" class="role-btn">Takım Lideri</button>
+                </div>
+
+                <div id="user-selection" class="hidden">
+                    <h3 id="role-title"></h3>
+                    <select id="user-dropdown">
+                        <!-- JS ile Doldurulacak -->
+                    </select>
+                    <button class="primary-btn" onclick="login()">Sisteme Gir</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Müşteri / Kurye Ekranı -->
+        <div id="customer-screen" class="screen">
+            <header>
+                <div class="header-info">
+                    <h2>Yardım Merkezi</h2>
+                    <span id="customer-name" class="badge"></span>
+                </div>
+                <button onclick="logout()" class="outline-btn">Çıkış Yap</button>
+            </header>
+            
+            <div class="main-content staff-layout">
+                <div class="side-panel">
+                    <button onclick="startCustomerSession()" class="primary-btn" style="width: 100%; margin-bottom: 1rem;">+ Yeni Talep Aç</button>
+                    <div class="glass-panel session-list">
+                        <h3>Geçmiş Görüşmelerim</h3>
+                        <ul id="customer-sessions">
+                            <!-- JS -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="glass-panel chat-container">
+                    <div id="customer-chat-status" class="chat-header">
+                        Lütfen bir sohbet seçin veya yeni talep açın
+                    </div>
+                    
+                    <div id="customer-chat-box" class="chat-box">
+                        <!-- Mesajlar buraya -->
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <input type="text" id="customer-message" placeholder="Mesajınızı yazın (Örn: Siparişim gelmedi)" disabled>
+                        <button id="customer-send-btn" onclick="sendMessageCustomer()" class="primary-btn" disabled>Gönder</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personel (Destek Uzmanı) Ekranı -->
+        <div id="staff-screen" class="screen">
+            <header>
+                <div class="header-info">
+                    <h2>Destek Uzmanı Paneli</h2>
+                    <span id="staff-name" class="badge"></span>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="status-buttons">
+                        <button onclick="setStaffStatus('Sisteme Giriş')" class="outline-btn" style="color: green; border-color: green;">Mesai Başlat</button>
+                        <button onclick="setStaffStatus('Molada')" class="outline-btn" style="color: orange; border-color: orange;">Molaya Çık</button>
+                        <button onclick="setStaffStatus('Sistemden Çıkış')" class="outline-btn" style="color: red; border-color: red;">Mesai Bitir</button>
+                    </div>
+                    <button onclick="logout()" class="outline-btn">Çıkış Yap</button>
+                </div>
+            </header>
+            
+            <div class="main-content staff-layout">
+                <div class="side-panel">
+                    <div class="glass-panel session-list" style="margin-bottom: 1rem;">
+                        <h3 class="warning-text">Bekleyen Talepler (Havuz)</h3>
+                        <ul id="staff-waiting-sessions">
+                            <!-- JS -->
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel session-list">
+                        <h3>Benim Oturumlarım</h3>
+                        <ul id="staff-sessions">
+                            <!-- JS -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="glass-panel chat-container">
+                    <div id="staff-chat-header" class="chat-header">
+                        Lütfen bir oturum seçin
+                    </div>
+                    
+                    <div id="staff-chat-box" class="chat-box">
+                        <!-- Mesajlar -->
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <input type="text" id="staff-message" placeholder="Kullanıcıya cevap yazın..." disabled>
+                        <button id="staff-send-btn" onclick="sendMessageStaff()" class="primary-btn" disabled>Gönder</button>
+                        <button id="staff-close-btn" onclick="closeSession()" class="danger-btn" disabled>Çözüldü</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lider Ekranı -->
+        <div id="leader-screen" class="screen">
+            <header>
+                <div class="header-info">
+                    <h2>Lider Denetim Paneli</h2>
+                </div>
+                <button onclick="logout()" class="outline-btn">Çıkış Yap</button>
+            </header>
+            
+            <div class="main-content leader-layout">
+                <div class="glass-panel leader-card">
+                    <h3 class="warning-text">Kritik Vakalar (İnceleme Bekliyor)</h3>
+                    <div class="table-responsive">
+                        <table id="leader-critical-table">
+                            <thead>
+                                <tr>
+                                    <th>Oturum ID</th>
+                                    <th>Sipariş No</th>
+                                    <th>Kullanıcı</th>
+                                    <th>İlgilenen Personel</th>
+                                    <th style="min-width: 250px;">Lider Kararı / İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-panel leader-card">
+                    <h3 style="color: #ef4444;">Sorunlu (Kritik) İşlem Arşivi</h3>
+                    <div class="table-responsive">
+                        <table id="leader-problematic-table">
+                            <thead>
+                                <tr>
+                                    <th>Oturum ID</th>
+                                    <th>Sipariş No</th>
+                                    <th>Kullanıcı</th>
+                                    <th>İlgilenen Personel</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-panel leader-card">
+                    <h3>Canlı Personel Durumu (Mesai/Mola)</h3>
+                    <div class="table-responsive">
+                        <table id="leader-live-staff-table">
+                            <thead>
+                                <tr>
+                                    <th>Personel ID</th>
+                                    <th>Personel Adı</th>
+                                    <th>Güncel Durum</th>
+                                    <th>Son Güncelleme</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Lider İçin Log Okuma Ekranı (Başlangıçta Gizli) -->
+                <div id="leader-log-panel" class="glass-panel chat-container hidden">
+                    <div class="chat-header">
+                        <span id="leader-log-title">Görüşme Logları</span>
+                        <button onclick="document.getElementById('leader-log-panel').classList.add('hidden')" class="outline-btn" style="float: right; padding: 0.2rem 0.5rem;">Kapat</button>
+                    </div>
+                    <div id="leader-log-box" class="chat-box" style="height: 300px;">
+                        <!-- Mesajlar -->
+                    </div>
+                </div>
+
+                <div class="glass-panel leader-card">
+                    <h3>Personel Aylık Performans Raporu</h3>
+                    <div style="margin-bottom: 1rem; display: flex; gap: 10px; align-items: center;">
+                        <select id="leader-perf-personel" class="input-field" style="padding: 0.5rem;">
+                            <option value="">Personel Seçin</option>
+                        </select>
+                        <select id="leader-perf-ay" class="input-field" style="padding: 0.5rem;">
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                        <input type="number" id="leader-perf-yil" value="2026" class="input-field" style="width: 80px; padding: 0.5rem;" />
+                        <button onclick="getPersonelAylikPerformans()" class="primary-btn">Raporla</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="leader-sp-perf-table">
+                            <thead>
+                                <tr>
+                                    <th>Toplam Çağrı</th>
+                                    <th>Ortalama Süre (sn)</th>
+                                    <th>Ortalama Puan</th>
+                                    <th>Sorunlu Vaka</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="4" style="text-align:center">Lütfen personel ve ay seçerek raporlayın.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-panel leader-card">
+                    <h3>Tüm Oturumlar (Geçmiş)</h3>
+                    <div class="table-responsive">
+                        <table id="leader-all-table">
+                            <thead>
+                                <tr>
+                                    <th>Oturum ID</th>
+                                    <th>Sipariş No</th>
+                                    <th>Kullanıcı</th>
+                                    <th>İlgilenen Personel</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-panel leader-card">
+                    <h3>Son Müşteri Değerlendirmeleri (Anketler)</h3>
+                    <div class="table-responsive">
+                        <table id="leader-survey-table">
+                            <thead>
+                                <tr>
+                                    <th>Sipariş No</th>
+                                    <th>Kullanıcı</th>
+                                    <th>İlgilenen Personel</th>
+                                    <th>Puan (⭐)</th>
+                                    <th>Müşteri Yorumu</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                    <div class="table-responsive">
+                        <table id="leader-perf-table">
+                            <thead>
+                                <tr>
+                                    <th>Personel</th>
+                                    <th>Toplam Oturum</th>
+                                    <th>Ortalama Süre (sn)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Anket Modalı -->
+        <div id="survey-modal" class="screen hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+            <div class="glass-panel login-box" style="margin: auto; margin-top: 10vh;">
+                <h2>Görüşme Sonlandı</h2>
+                <p>Lütfen aldığınız destek hizmetini değerlendirin.</p>
+                
+                <select id="survey-score" style="margin-bottom: 1rem; padding: 0.5rem;">
+                    <option value="5">⭐⭐⭐⭐⭐ (5 - Mükemmel)</option>
+                    <option value="4">⭐⭐⭐⭐ (4 - İyi)</option>
+                    <option value="3">⭐⭐⭐ (3 - Orta)</option>
+                    <option value="2">⭐⭐ (2 - Kötü)</option>
+                    <option value="1">⭐ (1 - Çok Kötü)</option>
+                </select>
+                
+                <input type="text" id="survey-comment" placeholder="Yorumunuz (İsteğe bağlı)...">
+                
+                <button onclick="submitSurvey()" class="primary-btn" style="width: 100%">Anketi Gönder</button>
+            </div>
+        </div>
+
+        <!-- Log Geçmişi Modalı (Lider İçin) -->
+        <div id="staff-log-modal" class="screen hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+            <div class="glass-panel chat-container" style="margin: auto; margin-top: 10vh; width: 500px;">
+                <div class="chat-header">
+                    <span id="staff-log-title">Personel Log Geçmişi</span>
+                    <button onclick="document.getElementById('staff-log-modal').classList.add('hidden')" class="outline-btn" style="float: right; padding: 0.2rem 0.5rem;">Kapat</button>
+                </div>
+                <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                    <table id="staff-log-table">
+                        <thead>
+                            <tr>
+                                <th>Durum Tipi</th>
+                                <th>Zaman Damgası</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
